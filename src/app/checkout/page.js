@@ -82,9 +82,6 @@ export default function CheckoutPage() {
             email: form.email.trim(),
             fullName: form.fullName.trim(),
           },
-          subtotal: subtotal,
-          shippingFee: shippingFee,
-          total: total,
         }),
       });
 
@@ -97,6 +94,7 @@ export default function CheckoutPage() {
 
       setSuccess(data.order);
       clearCart();
+      router.replace('/');
     } catch {
       setError('Unable to place your order right now.');
     } finally {
@@ -144,7 +142,7 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   placeholder="John Doe"
-                  required
+                  disabled
                 />
               </div>
 
@@ -157,7 +155,7 @@ export default function CheckoutPage() {
                   onChange={handleChange}
                   className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   placeholder="you@example.com"
-                  required
+                  disabled
                 />
               </div>
 

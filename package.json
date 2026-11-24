@@ -1,27 +1,37 @@
 {
-  "name": "my-js-blog",
+  "name": "AnhQuoc-Ecommerce",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "contract:emit": "prisma contract emit",
+    "products:import-demo": "tsx scripts/import-demo-products.js"
   },
   "dependencies": {
+    "@prisma/orm-postgres": "^8.0.0-rc.24",
+    "dotenv": "^18.0.10",
     "next": "16.3.4",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@prisma/cli-engine": "^0.10.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
+    "@types/node": "^26.6.6",
+    "@types/react": "19.3.0",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
     "jest": "^30.5.1",
     "jest-environment-jsdom": "^30.5.1",
-    "tailwindcss": "^4"
+    "prisma": "^8.0.0-rc.34",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
   }
 }

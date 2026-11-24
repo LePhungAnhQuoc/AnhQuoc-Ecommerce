@@ -1,7 +1,19 @@
-const PRODUCTS_URL = 'https://dummyjson.com/products?limit=100';
+import 'server-only';
+import { db } from '../prisma/db';
 
-let products = null;
-let nextProductId = 101;
+function parseProductId(id) {
+  const productId = Number(id);
+  return Number.isSafeInteger(productId) && productId > 0 ? productId : null;
+}
+
+function formatProduct(product) {
+  return {
+    ...product,
+    price: Number(product.price),
+    rating: Number(product.rating),
+    discountPercentage: Number(product.discountPercentage),
+  };
+}
 
 export function validateProduct(body) {
   const title = typeof body?.title === 'string' ? body.title.trim() : '';
@@ -21,72 +33,66 @@ export function validateProduct(body) {
   return { value: { title, description, category, brand, thumbnail, price, stock } };
 }
 
-async function loadProducts() {
-  if (products) {
-    return products;
-  }
-
-  const response = await fetch(PRODUCTS_URL, { cache: 'no-store' });
-  if (!response.ok) {
-    throw new Error('Unable to load products');
-  }
-
-  const data = await response.json();
-  products = Array.isArray(data.products) ? data.products : [];
-  nextProductId = products.reduce((maxId, product) => Math.max(maxId, Number(product.id) || 0), 100) + 1;
-  return products;
-}
-
 export async function getProducts() {
-  return loadProducts();
+  const products = await db.orm.public.Product
+    .orderBy((product) => product.id.asc())
+    .all();
+
+  return products.map(formatProduct);
 }
 
 export async function getProduct(id) {
-  const catalog = await loadProducts();
-  return catalog.find((product) => String(product.id) === String(id)) || null;
+  const productId = parseProductId(id);
+  if (productId === null) return null;
+
+  const product = await db.orm.public.Product.first({ id: productId });
+  return product ? formatProduct(product) : null;
 }
 
 export async function createProduct(input) {
-  const catalog = await loadProducts();
-  const product = {
-    id: nextProductId++,
+  const product = await db.orm.public.Product.create({
     title: input.title,
     description: input.description,
     category: input.category,
-    price: input.price,
+    brand: input.brand || null,
+    price: input.price.toFixed(2),
     stock: input.stock,
-    brand: input.brand,
-    thumbnail: input.thumbnail,
-    images: [input.thumbnail],
-    rating: 0,
-    discountPercentage: 0,
-    reviews: [],
-  };
+    thumbnail: input.thumbnail || null,
+    images: input.thumbnail ? [input.thumbnail] : [],
+  });
 
-  catalog.unshift(product);
-  return product;
+  return formatProduct(product);
 }
 
 export async function updateProduct(id, input) {
-  const catalog = await loadProducts();
-  const index = catalog.findIndex((product) => String(product.id) === String(id));
+  const productId = parseProductId(id);
+  if (productId === null) return null;
 
-  if (index === -1) {
-    return null;
-  }
+  const currentProduct = await getProduct(productId);
+  if (!currentProduct) return null;
 
-  catalog[index] = { ...catalog[index], ...input, images: [input.thumbnail || catalog[index].thumbnail] };
-  return catalog[index];
+  const thumbnail = input.thumbnail || currentProduct.thumbnail || null;
+  await db.orm.public.Product.where({ id: productId }).update({
+    title: input.title,
+    description: input.description,
+    category: input.category,
+    brand: input.brand || null,
+    price: input.price.toFixed(2),
+    stock: input.stock,
+    thumbnail,
+    images: thumbnail ? [thumbnail] : [],
+  });
+
+  return getProduct(productId);
 }
 
 export async function deleteProduct(id) {
-  const catalog = await loadProducts();
-  const index = catalog.findIndex((product) => String(product.id) === String(id));
+  const productId = parseProductId(id);
+  if (productId === null) return false;
 
-  if (index === -1) {
-    return false;
-  }
+  const currentProduct = await db.orm.public.Product.first({ id: productId });
+  if (!currentProduct) return false;
 
-  catalog.splice(index, 1);
+  await db.orm.public.Product.where({ id: productId }).delete();
   return true;
 }

@@ -1,0 +1,61 @@
+// use prisma-8
+
+model User {
+  id    Int     @id @default(autoincrement())
+  email String  @unique
+  name  String?
+  phone String?
+}
+
+enum order_status {
+  @@type("pg/text@1")
+  placed     = "placed"
+  confirmed  = "confirmed"
+  processing = "processing"
+  shipped    = "shipped"
+  delivered  = "delivered"
+  cancelled  = "cancelled"
+}
+
+model Product {
+  id                 Int      @id @default(autoincrement())
+  title              String
+  description        String
+  category           String
+  brand              String?
+  price              Decimal(precision: 12, scale: 2)
+  stock              Int      @default(0)
+  thumbnail          String?
+  images             String[] @default([])
+  rating             Decimal(precision: 3, scale: 2) @default(0)
+  discountPercentage Decimal(precision: 5, scale: 2) @default(0) @map("discount_percentage")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  @@check(expression: sql`price >= 0`, name: "products_price_nonnegative")
+  @@check(expression: sql`stock >= 0`, name: "products_stock_nonnegative")
+  @@check(expression: sql`rating >= 0 AND rating <= 5`, name: "products_rating_range")
+  @@check(expression: sql`discount_percentage >= 0 AND discount_percentage <= 100`, name: "products_discount_range")
+  @@map("products")
+}
+
+model Order {
+  id                 Uuid       @id @default(sql`gen_random_uuid()`)
+  orderNumber        String     @unique @map("order_number")
+  status             order_status @default(placed)
+  customerFullName   String     @map("customer_full_name")
+  customerEmail      String     @map("customer_email")
+  shippingAddress    String     @map("shipping_address")
+  shippingCity       String     @map("shipping_city")
+  shippingPostalCode String     @map("shipping_postal_code")
+  items              Jsonb
+  subtotal            Decimal(precision: 12, scale: 2)
+  shippingFee         Decimal(precision: 12, scale: 2) @default(0) @map("shipping_fee")
+  total               Decimal(precision: 12, scale: 2)
+  createdAt           DateTime  @default(now()) @map("created_at")
+
+  @@check(expression: sql`jsonb_typeof(items) = 'array'`, name: "orders_items_array")
+  @@check(expression: sql`subtotal >= 0`, name: "orders_subtotal_nonnegative")
+  @@check(expression: sql`shipping_fee >= 0`, name: "orders_shipping_fee_nonnegative")
+  @@check(expression: sql`total = subtotal + shipping_fee`, name: "orders_total_matches")
+  @@map("orders")
+}

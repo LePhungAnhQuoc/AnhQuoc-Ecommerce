@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { adminURL } from '../Utilities.js';
+import { ADMIN_URL } from '../Utilities.js';
 
 const navigation = [
-  { label: 'Dashboard', href: adminURL, icon: 'dashboard' },
-  { label: 'Products', href: `${adminURL}/products`, icon: 'products' },
+  { label: 'Dashboard', href: ADMIN_URL, icon: 'dashboard' },
+  { label: 'Orders', href: `${ADMIN_URL}/orders`, icon: 'orders' },
+  { label: 'Products', href: `${ADMIN_URL}/products`, icon: 'products' },
 ];
 
 function NavigationIcon({ name }) {
@@ -24,6 +25,12 @@ function NavigationIcon({ name }) {
       <>
         <path d="m12 3 9 5-9 5-9-5 9-5Z" />
         <path d="m3 12 9 5 9-5M3 16l9 5 9-5" />
+      </>
+    ),
+    orders: (
+      <>
+        <path d="M7 3h10v18H7z" />
+        <path d="M10 8h4M10 12h4M10 16h4" />
       </>
     ),
   };
@@ -67,7 +74,7 @@ export default function AdminShell({ children }) {
           }`}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-6">
-          <Link href={adminURL} onClick={closeDrawer} className="flex items-center gap-3">
+          <Link href={ADMIN_URL} onClick={closeDrawer} className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500 text-lg font-bold text-white">
               A
             </span>
@@ -92,7 +99,7 @@ export default function AdminShell({ children }) {
           <p className="px-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Workspace</p>
           <nav aria-label="Admin navigation" className="mt-3 space-y-1">
             {navigation.map((item) => {
-              const isActive = item.href === adminURL
+              const isActive = item.href === ADMIN_URL
                 ? pathname === item.href
                 : pathname.startsWith(item.href);
 

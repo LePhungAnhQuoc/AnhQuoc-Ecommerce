@@ -1,4 +1,5 @@
 import { createProduct, getProducts, validateProduct } from '../../../lib/products';
+import { hasAdminSession } from '../../../lib/admin-auth';
 
 export async function GET() {
   try {
@@ -10,6 +11,10 @@ export async function GET() {
 
 export async function POST(request) {
   try {
+    if (!(await hasAdminSession())) {
+      return Response.json({ error: 'Admin access required.' }, { status: 401 });
+    }
+
     const validation = validateProduct(await request.json());
     if (validation.error) {
       return Response.json({ error: validation.error }, { status: 400 });

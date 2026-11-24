@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useProducts } from '../../context/ProductsContext';
-import { adminEmail } from '../Utilities';
+import { ADMIN_EMAIL } from '../Utilities';
 
 export default function AdminDashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { products, isLoading, hasLoaded, error, loadProducts } = useProducts();
 
   useEffect(() => {
-    if (authLoading || user?.email !== adminEmail) return;
+    if (authLoading || user?.email !== ADMIN_EMAIL) return;
 
     loadProducts().catch((loadError) => {
       console.error('Failed to load admin dashboard products', loadError);
@@ -22,7 +22,7 @@ export default function AdminDashboardPage() {
     return <p className="py-16 text-center text-slate-600">Checking admin access...</p>;
   }
 
-  if (!user || user.email !== adminEmail) {
+  if (!user || user.email !== ADMIN_EMAIL) {
     return (
       <main className="mx-auto max-w-2xl rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
         <h1 className="text-2xl font-bold text-slate-900">Admin access required</h1>
@@ -63,9 +63,14 @@ export default function AdminDashboardPage() {
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Dashboard</h1>
           <p className="mt-2 text-slate-600">A quick look at your store catalog and inventory.</p>
         </div>
-        <Link href="/admin/products" className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
-          Manage products
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/admin/orders" className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+            Manage orders
+          </Link>
+          <Link href="/admin/products" className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
+            Manage products
+          </Link>
+        </div>
       </header>
 
       {error && (

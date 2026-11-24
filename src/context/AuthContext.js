@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { ADMIN_EMAIL } from '../app/Utilities';
 
 const AuthContext = createContext(null);
 const STORAGE_KEY = 'anhquoc-store-session';
@@ -28,14 +29,39 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const hydrateAuth = () => {
-      const storedUser = getStoredUser();
-      setUser(storedUser);
-      setIsLoading(false);
+    const controller = new AbortController();
+    const hydrateAuth = async () => {
+      let storedUser = getStoredUser();
+
+      try {
+        if (storedUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+          const response = await fetch('/api/auth/session', {
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          if (!response.ok) storedUser = null;
+        }
+
+        if (!storedUser) {
+          window.localStorage.removeItem(STORAGE_KEY);
+        }
+        setUser(storedUser);
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          console.error('Failed to validate the admin session.', error);
+          window.localStorage.removeItem(STORAGE_KEY);
+          setUser(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
     };
 
     const timeoutId = requestAnimationFrame(hydrateAuth);
-    return () => cancelAnimationFrame(timeoutId);
+    return () => {
+      cancelAnimationFrame(timeoutId);
+      controller.abort();
+    };
   }, []);
 
   const login = async (email, password) => {
@@ -82,7 +108,12 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const response = await fetch('/api/auth/logout', { method: 'POST' });
+    if (!response.ok) {
+      throw new Error('Unable to sign out securely. Please try again.');
+    }
+
     if (typeof window !== 'undefined') {
       window.localStorage.removeItem(STORAGE_KEY);
     }

@@ -1,4 +1,11 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { ADMIN_EMAIL } from '../../../Utilities';
+import {
+  ADMIN_SESSION_COOKIE,
+  ADMIN_SESSION_MAX_AGE,
+  createAdminSession,
+} from '../../../../lib/admin-auth';
 
 const DEMO_USERS = [
   {
@@ -35,6 +42,19 @@ export async function POST(request) {
         { success: false, error: 'Invalid email or password.' },
         { status: 401 }
       );
+    }
+
+    const cookieStore = await cookies();
+    cookieStore.delete(ADMIN_SESSION_COOKIE);
+
+    if (matchedUser.email === ADMIN_EMAIL) {
+      cookieStore.set(ADMIN_SESSION_COOKIE, createAdminSession(), {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/',
+        maxAge: ADMIN_SESSION_MAX_AGE,
+      });
     }
 
     return NextResponse.json({
