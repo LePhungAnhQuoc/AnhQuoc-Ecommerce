@@ -5,22 +5,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import InformationCard from '../../../components/InformationCard';
 import OrdersTable from '../../../components/OrdersTable';
+import AdminAccessRequired from '../../../components/AdminAccessRequired';
 import { OrderStatus } from '../../Enum';
-import { ADMIN_EMAIL, formatDate, formatCurrency, formatStatus } from '../../Utilities';
-
-const statuses = Object.values(OrderStatus);
-
-function calculateTotalRevenue(orders) {
-  return orders
-    .filter((order) => order.status !== OrderStatus.CANCELLED)
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0);
-}
+import { ADMIN_EMAIL, formatDate, formatCurrency, formatStatus, calculateTotalRevenue } from '../../Utilities';
+import { useAdminOrders } from '../../hooks/useAdminOrders';
 
 export default function AdminOrdersPage() {
+  const { orders, setOrders, isLoading, error, setError, reloadOrders } = useAdminOrders();
   const { user, isLoading: authLoading } = useAuth();
-  const [orders, setOrders] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedOrderId, setSelectedOrderId] = useState(null);
@@ -28,48 +20,12 @@ export default function AdminOrdersPage() {
   const [updating, setUpdating] = useState(false);
   const [notice, setNotice] = useState('');
 
-  const loadOrders = useCallback(async (signal) => {
-    const response = await fetch('/api/admin/orders', {
-      cache: 'no-store',
-      signal,
-    });
-    const data = await response.json();
+  const statuses = useMemo(() => Object.values(OrderStatus), []);
 
-    if (!response.ok || !data?.success || !Array.isArray(data.orders)) {
-      throw new Error(data?.error || 'Unable to load orders.');
-    }
-
-    return data.orders;
-  }, []);
-
-  const reloadOrders = () => {
-    setIsLoading(true);
-    setError('');
+  const handleReload = () => {
     setNotice('');
-    loadOrders()
-      .then(setOrders)
-      .catch((loadError) => setError(loadError.message || 'Unable to refresh orders.'))
-      .finally(() => setIsLoading(false));
-  }
-
-  useEffect(() => {
-    if (authLoading) return undefined;
-    if (user?.email !== ADMIN_EMAIL) return undefined;
-
-    const controller = new AbortController();
-    loadOrders(controller.signal)
-      .then(setOrders)
-      .catch((loadError) => {
-        if (loadError.name !== 'AbortError') {
-          setError(loadError.message || 'Unable to load orders.');
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false);
-      });
-
-    return () => controller.abort();
-  }, [authLoading, loadOrders, user]);
+    reloadOrders();
+  };
 
   const selectedOrder = orders.find((order) => order.id === selectedOrderId);
   const filteredOrders = useMemo(() => {
@@ -132,15 +88,7 @@ export default function AdminOrdersPage() {
   }
 
   if (!user || user.email !== ADMIN_EMAIL) {
-    return (
-      <main className="mx-auto max-w-2xl rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
-        <h1 className="text-2xl font-bold text-slate-900">Admin access required</h1>
-        <p className="mt-2 text-slate-600">Sign in with the store admin account to manage orders.</p>
-        <Link href="/login" className="mt-5 inline-block rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">
-          Sign in
-        </Link>
-      </main>
-    );
+    return <AdminAccessRequired />
   }
 
   return (
