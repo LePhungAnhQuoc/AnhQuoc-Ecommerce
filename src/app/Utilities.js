@@ -5,6 +5,9 @@ export const ADMIN_EMAIL = 'admin@anhquoc.com';
 export const ADMIN_URL = '/admin';
 export const SHIPPING_FEE = 8;
 export const CREATE_HMAC_ALGORITHM = 'sha256';
+export const USER_ROLES = ['USER', 'ADMIN', 'MODERATOR'];
+export const USER_STATUSES = ['PENDING_VERIFICATION', 'ACTIVE', 'SUSPENDED', 'DELETED'];
+
 
 export const getFilteredData = (data, searchQuery) => {
   const normalizedQuery = searchQuery.trim().toLowerCase();
