@@ -226,6 +226,22 @@ export default function UsersPage() {
     }
   };
 
+  // Inline update handler for when a user is updated from the UsersTable component
+  const handleUserUpdated = (updatedUser) => {
+    setUsers((current) => {
+      if (updatedUser.status === 'DELETED') {
+        return current.filter((item) => item.id !== updatedUser.id);
+      }
+      const exists = current.some((item) => item.id === updatedUser.id);
+      if (exists) {
+        return current.map((item) =>
+          item.id === updatedUser.id ? updatedUser : item
+        );
+      }
+      return [updatedUser, ...current];
+    });
+  };
+
   if (authLoading || (user?.email === ADMIN_EMAIL && isLoading)) {
     return <p className="py-16 text-center text-slate-600">Loading users...</p>;
   }
@@ -287,6 +303,7 @@ export default function UsersPage() {
         onSoftDelete={requestSoftDelete}
         deletingUserId={deletingUserId}
         onEditUser={openEditModal}
+        onUserUpdated={handleUserUpdated}
       />
 
       {userToEdit && (

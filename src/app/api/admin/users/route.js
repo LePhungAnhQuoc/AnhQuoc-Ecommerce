@@ -223,14 +223,13 @@ export async function PATCH(request) {
     const name = String(body?.name || '').trim() || null;
     const phone = String(body?.phone || '').trim() || null;
     const avatarUrl = String(body?.avatarUrl || '').trim() || null;
-    const password = String(body?.password || '');
     const role = body?.role || 'USER';
     const status = body?.status || 'PENDING_VERIFICATION';
     const markEmailVerified = Boolean(body?.emailVerified);
 
-    if (!name || !password) {
+    if (!name) {
       return NextResponse.json(
-        { success: false, error: 'A name, password information is required.' },
+        { success: false, error: 'A name is required.' },
         { status: 400 }
       );
     }
@@ -287,10 +286,6 @@ export async function PATCH(request) {
           ? existing.deletedAt || now
           : null,
     };
-
-    if (password) {
-      patch.passwordHash = hashPassword(password);
-    }
 
     await db.orm.public.User
       .where({ id })
