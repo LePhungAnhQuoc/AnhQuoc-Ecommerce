@@ -1,7 +1,6 @@
 import { OrderStatus } from "../app/Enum";
 
 // Global variable
-export const ADMIN_EMAIL = 'admin@anhquoc.com';
 export const ADMIN_URL = '/admin';
 export const SHIPPING_FEE = 8;
 export const CREATE_HMAC_ALGORITHM = 'sha256';
@@ -102,8 +101,12 @@ export function calculateTotalRevenueWithinDate(orders, startDate, endDate) {
     return !Number.isNaN(createdMs) && createdMs >= startMs && createdMs <= endMs;
   });
 
+  return calculateTotalRevenue(filteredOrders);
+}
+
+export function calculateTotalRevenue(orders) {
   // Filter orders based on the specified status
-  filteredOrders = filteredOrders.filter(order => order.status === OrderStatus.DELIVERED);
+  let filteredOrders = orders.filter(order => order.status === OrderStatus.DELIVERED);
   return filteredOrders.reduce((total, order) => total + (order.total || 0), 0);
 }
 

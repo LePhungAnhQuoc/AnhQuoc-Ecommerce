@@ -1,7 +1,6 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
-import { ADMIN_EMAIL } from '../app/Utilities';
 
 const AuthContext = createContext(null);
 const STORAGE_KEY = 'anhquoc-store-session';
@@ -34,7 +33,7 @@ export function AuthProvider({ children }) {
       let storedUser = getStoredUser();
 
       try {
-        if (storedUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        if (storedUser?.role === 'ADMIN') {
           const response = await fetch('/api/auth/session', {
             cache: 'no-store',
             signal: controller.signal,

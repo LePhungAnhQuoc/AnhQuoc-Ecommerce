@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../context/AuthContext';
-import { ADMIN_EMAIL } from '../Utilities';
 import OrderSummaryCard from '../../components/OrderSummaryCard';
 
 export default function OrdersPage() {
@@ -20,7 +19,7 @@ export default function OrdersPage() {
       router.replace('/login');
       return;
     }
-    if (user.email === ADMIN_EMAIL) {
+    if (user.role === 'ADMIN') {
       router.replace('/admin');
       return;
     }
@@ -52,7 +51,7 @@ export default function OrdersPage() {
     return () => controller.abort();
   }, [isAuthLoading, router, user]);
 
-  if (isAuthLoading || isLoading || !user || user.email === ADMIN_EMAIL) {
+  if (isAuthLoading || isLoading || !user || user.role === 'ADMIN') {
     return <p className="p-12 text-center text-lg">Loading your orders...</p>;
   }
 

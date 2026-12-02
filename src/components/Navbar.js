@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { ADMIN_EMAIL, ADMIN_URL } from '../app/Utilities';
+import { ADMIN_URL } from '../app/Utilities';
 
 function ProfileMenuIcon({ name }) {
   const paths = {
@@ -73,7 +73,7 @@ export default function Navbar() {
   const pathname = usePathname();
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const isAdmin = user?.email === ADMIN_EMAIL;
+  const isAdmin = user?.role === 'ADMIN';
   const displayName = user?.name || user?.email || '';
   const initials = displayName
     .split(/\s+/)

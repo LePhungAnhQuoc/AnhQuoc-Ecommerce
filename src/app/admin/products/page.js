@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { useProducts } from '../../../context/ProductsContext';
-import { ADMIN_EMAIL, getProductThumbnail } from '../../Utilities';
+import { getProductThumbnail } from '../../Utilities';
 
 const emptyForm = {
     title: '',
@@ -41,7 +41,7 @@ export default function AdminProductsPage() {
     ];
 
     useEffect(() => {
-        if (user?.email !== ADMIN_EMAIL) return;
+        if (user?.role !== 'ADMIN') return;
         loadProducts().catch((loadError) => {
             setMessage(loadError.message);
         });
@@ -122,11 +122,11 @@ export default function AdminProductsPage() {
         setMessage('Product deleted successfully!');
     };
 
-    if (authLoading || (user?.email === ADMIN_EMAIL && (loading || (!hasLoaded && !productsError)))) {
+    if (authLoading || (user?.role === 'ADMIN' && (loading || (!hasLoaded && !productsError)))) {
         return <p className="p-12 text-center">Loading product manager...</p>;
     }
 
-    if (!user || user.email !== ADMIN_EMAIL) {
+    if (!user || user.role !== 'ADMIN') {
         return (
             <main className="mx-auto max-w-2xl p-8 text-center">
                 <h1 className="text-2xl font-bold text-slate-900">Admin access required</h1>

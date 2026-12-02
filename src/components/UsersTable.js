@@ -1,11 +1,10 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
+import * as Utilities from '../app/Utilities';
 
-const ROLES = ['ALL', 'USER', 'ADMIN', 'MODERATOR'];
-const ROLE_OPTIONS = ['USER', 'ADMIN', 'MODERATOR'];
-const STATUSES = ['ALL', 'PENDING_VERIFICATION', 'ACTIVE', 'SUSPENDED', 'DELETED'];
-const STATUS_OPTIONS = ['PENDING_VERIFICATION', 'ACTIVE', 'SUSPENDED', 'DELETED'];
+const ROLES = ['ALL', ...Utilities.USER_ROLES];
+const STATUSES = ['ALL', ...Utilities.USER_STATUSES];
 
 const BUTTON_BASE_CLASSES =
   'inline-flex shrink-0 items-center justify-center rounded-lg transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-50';
@@ -376,7 +375,7 @@ export default function UsersTable({
         label="Role"
         email={user.email}
         value={draft?.role ?? user.role}
-        options={ROLE_OPTIONS}
+        options={Utilities.USER_ROLES}
         isModified={Boolean(draft && draft.role !== user.role)}
         disabled={isSaving || isPending || deletingUserId === user.id}
         sizeVariant={sizeVariant}
@@ -394,7 +393,7 @@ export default function UsersTable({
         label="Status"
         email={user.email}
         value={draft?.status ?? user.status}
-        options={STATUS_OPTIONS}
+        options={Utilities.USER_STATUSES}
         isModified={Boolean(draft && draft.status !== user.status)}
         disabled={isSaving || isPending || deletingUserId === user.id}
         sizeVariant={sizeVariant}

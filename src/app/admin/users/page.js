@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import UsersTable from '../../../components/UsersTable';
 import AdminAccessRequired from '../../../components/AdminAccessRequired';
-import { ADMIN_EMAIL, USER_ROLES, USER_STATUSES } from '../../Utilities';
+import { USER_ROLES, USER_STATUSES } from '../../Utilities';
+import { useUsers } from '../../../hooks/useUsers';
 
 const INITIAL_FORM = {
   email: '',
@@ -19,9 +20,6 @@ const INITIAL_FORM = {
 
 export default function UsersPage() {
   const { user, isLoading: authLoading } = useAuth();
-  const [users, setUsers] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [deletingUserId, setDeletingUserId] = useState(null);
   const [userToDelete, setUserToDelete] = useState(null);
@@ -34,36 +32,16 @@ export default function UsersPage() {
   const [updating, setUpdating] = useState(false);
   const [editError, setEditError] = useState('');
 
-  const loadUsers = useCallback(async () => {
-    setIsLoading(true);
-    setError('');
+  const canLoadUsers = !authLoading && user?.role === 'ADMIN';
 
-    try {
-      const response = await fetch('/api/admin/users', { cache: 'no-store' });
-      const data = await response.json();
-
-      if (!response.ok || !Array.isArray(data?.users)) {
-        throw new Error(data?.error || 'Unable to load users.');
-      }
-
-      setUsers(data.users);
-    } catch (fetchError) {
-      setError(fetchError.message || 'Unable to load users.');
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (!user || user.email !== ADMIN_EMAIL) {
-      setIsLoading(false);
-      return;
-    }
-
-    loadUsers();
-  }, [authLoading, user, loadUsers]);
+  const {
+    users,
+    setUsers,
+    isLoading,
+    error,
+    setError,
+    loadUsers,
+  } = useUsers({ enabled: canLoadUsers });
 
   const openModal = () => {
     setForm(INITIAL_FORM);
@@ -242,11 +220,11 @@ export default function UsersPage() {
     });
   };
 
-  if (authLoading || (user?.email === ADMIN_EMAIL && isLoading)) {
+  if (authLoading || (user?.role === 'ADMIN' && isLoading)) {
     return <p className="py-16 text-center text-slate-600">Loading users...</p>;
   }
 
-  if (!user || user.email !== ADMIN_EMAIL) {
+  if (!user || user.role !== 'ADMIN') {
     return <AdminAccessRequired />;
   }
 

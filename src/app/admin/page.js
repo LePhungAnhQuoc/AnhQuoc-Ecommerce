@@ -4,14 +4,13 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useProducts } from '../../context/ProductsContext';
-import { ADMIN_EMAIL } from '../Utilities';
 
 export default function AdminDashboardPage() {
   const { user, isLoading: authLoading } = useAuth();
   const { products, isLoading, hasLoaded, error, loadProducts } = useProducts();
 
   useEffect(() => {
-    if (authLoading || user?.email !== ADMIN_EMAIL) return;
+    if (authLoading || user?.role !== 'ADMIN') return;
 
     loadProducts().catch((loadError) => {
       console.error('Failed to load admin dashboard products', loadError);
@@ -22,7 +21,7 @@ export default function AdminDashboardPage() {
     return <p className="py-16 text-center text-slate-600">Checking admin access...</p>;
   }
 
-  if (!user || user.email !== ADMIN_EMAIL) {
+  if (!user || user.role !== 'ADMIN') {
     return (
       <main className="mx-auto max-w-2xl rounded-2xl bg-white p-8 text-center shadow-sm ring-1 ring-slate-200">
         <h1 className="text-2xl font-bold text-slate-900">Admin access required</h1>

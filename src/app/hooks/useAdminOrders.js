@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { ADMIN_EMAIL } from '../Utilities';
 
 export function useAdminOrders() {
   const { user, isLoading: authLoading } = useAuth();
@@ -35,7 +34,7 @@ export function useAdminOrders() {
 
   useEffect(() => {
     if (authLoading) return undefined;
-    if (user?.email !== ADMIN_EMAIL) {
+    if (user?.role !== 'ADMIN') {
       setIsLoading(false);
       return undefined;
     }

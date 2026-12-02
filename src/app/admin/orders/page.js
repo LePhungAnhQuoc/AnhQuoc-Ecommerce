@@ -7,8 +7,15 @@ import InformationCard from '../../../components/InformationCard';
 import OrdersTable from '../../../components/OrdersTable';
 import AdminAccessRequired from '../../../components/AdminAccessRequired';
 import { OrderStatus } from '../../Enum';
-import { ADMIN_EMAIL, formatDate, formatCurrency, formatStatus, calculateTotalRevenue } from '../../Utilities';
+import { formatDate, formatCurrency, formatStatus, getOrdersByPeriod, calculateTotalRevenue } from '../../Utilities';
 import { useAdminOrders } from '../../hooks/useAdminOrders';
+
+const ORDER_PERIODS = [
+  { value: '7d', label: 'Last 7 days', days: 7 },
+  { value: '30d', label: 'Last 30 days', days: 30 },
+  { value: '90d', label: 'Last 90 days', days: 90 },
+  { value: 'all', label: 'All time', days: null },
+];
 
 export default function AdminOrdersPage() {
   const { orders, setOrders, isLoading, error, setError, reloadOrders } = useAdminOrders();
@@ -19,7 +26,7 @@ export default function AdminOrdersPage() {
   const [draftStatus, setDraftStatus] = useState('');
   const [updating, setUpdating] = useState(false);
   const [notice, setNotice] = useState('');
-
+  const [period, setPeriod] = useState('30d');
   const statuses = useMemo(() => Object.values(OrderStatus), []);
 
   const handleReload = () => {
@@ -28,9 +35,16 @@ export default function AdminOrdersPage() {
   };
 
   const selectedOrder = orders.find((order) => order.id === selectedOrderId);
+  const periodOrders = useMemo(() => {
+    const selectedPeriod = ORDER_PERIODS.find((option) => option.value === period);
+    if (!selectedPeriod || selectedPeriod.days === null) return orders;
+
+    return getOrdersByPeriod(orders, selectedPeriod.days);
+  }, [orders, period]);
+
   const filteredOrders = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-    return orders.filter((order) => {
+    return periodOrders.filter((order) => {
       const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
       const matchesQuery = !normalizedQuery || [
         order.orderNumber,
@@ -40,7 +54,7 @@ export default function AdminOrdersPage() {
 
       return matchesStatus && matchesQuery;
     });
-  }, [orders, query, statusFilter]);
+  }, [periodOrders, query, statusFilter]);
 
   const openOrder = (order) => {
     setSelectedOrderId(order.id);
@@ -78,16 +92,16 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const totalRevenue = calculateTotalRevenue(orders);
-  const needsAttention = orders.filter((order) => (
+  const totalRevenue = calculateTotalRevenue(periodOrders);
+  const needsAttention = periodOrders.filter((order) => (
     order.status === OrderStatus.PLACED
   )).length;
 
-  if (authLoading || (user?.email === ADMIN_EMAIL && isLoading)) {
+  if (authLoading || (user?.role === 'ADMIN' && isLoading)) {
     return <p className="py-16 text-center text-slate-600">Loading orders...</p>;
   }
 
-  if (!user || user.email !== ADMIN_EMAIL) {
+  if (!user || user.role !== 'ADMIN') {
     return <AdminAccessRequired />
   }
 
@@ -99,17 +113,31 @@ export default function AdminOrdersPage() {
           <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Orders</h1>
           <p className="mt-2 text-slate-600">Review purchases and keep fulfillment moving.</p>
         </div>
-        <button
-          type="button"
-          onClick={reloadOrders}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
-        >
-          <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M20 7v5h-5M4 17v-5h5" />
-            <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
-          </svg>
-          Refresh orders
-        </button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <label>
+            <span className="sr-only">Filter orders by period</span>
+            <select
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              {ORDER_PERIODS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={handleReload}
+            className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          >
+            <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M20 7v5h-5M4 17v-5h5" />
+              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
+            </svg>
+            Refresh orders
+          </button>
+        </div>
       </header>
 
       {error && (
@@ -119,16 +147,16 @@ export default function AdminOrdersPage() {
       )}
 
       <section aria-label="Order summary" className="grid gap-4 sm:grid-cols-3">
-        <InformationCard label="All orders" value={orders.length} hint="Across every order status" />
-        <InformationCard label="Needs attention" value={needsAttention} valueClassName="text-amber-600" hint="Newly placed orders" />
-        <InformationCard label="Order value" value={formatCurrency(totalRevenue)} hint="Excludes cancelled orders" />
+        <InformationCard label="Orders" value={periodOrders.length} hint="In the selected period" />
+        <InformationCard label="Needs attention" value={needsAttention} valueClassName="text-amber-600" hint="Newly placed orders in this period" />
+        <InformationCard label="Order value" value={formatCurrency(totalRevenue)} hint="Excludes cancelled orders in this period" />
       </section>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
         <div className="flex flex-col gap-4 border-b border-slate-200 p-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="text-lg font-bold text-slate-900">Order list</h2>
-            <p className="mt-1 text-sm text-slate-500">{filteredOrders.length} of {orders.length} orders</p>
+            <p className="mt-1 text-sm text-slate-500">{filteredOrders.length} of {periodOrders.length} orders</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-[minmax(14rem,1fr)_12rem]">
             <label className="relative block">
@@ -165,15 +193,15 @@ export default function AdminOrdersPage() {
           <p className="px-6 py-12 text-center text-sm text-slate-500">
             Unable to load orders. Please refresh the page to try again.
           </p>
-        ) : orders.length === 0 ? (
+        ) : periodOrders.length === 0 ? (
           <div className="px-6 py-16 text-center">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
               <svg aria-hidden="true" className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4" />
               </svg>
             </span>
-            <h3 className="mt-4 font-semibold text-slate-900">No orders yet</h3>
-            <p className="mt-1 text-sm text-slate-500">Orders will appear here after customers check out.</p>
+            <h3 className="mt-4 font-semibold text-slate-900">No orders in this period</h3>
+            <p className="mt-1 text-sm text-slate-500">Try selecting a longer period to see more orders.</p>
           </div>
         ) : filteredOrders.length === 0 ? (
           <p className="px-6 py-12 text-center text-sm text-slate-500">No orders match your search.</p>

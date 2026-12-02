@@ -81,7 +81,7 @@ export default function SalesSummary({ initialPeriod = "30d" }) {
   const combinedError = error || ordersError;
   const isBusy = loading || ordersLoading;
 
-  if (!user || user.email !== Utilities.ADMIN_EMAIL) {
+  if (!user || user.role !== "ADMIN") {
     return <AdminAccessRequired />;
   }
 
