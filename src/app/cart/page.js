@@ -5,9 +5,10 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import QuantitySelector from '../../components/QuantitySelector';
 
 export default function CartPage() {
-  const { cart, removeFromCart } = useCart();
+  const { cart, incrementQuantity, decrementQuantity, setItemQuantity, removeFromCart } = useCart();
   const { user } = useAuth();
   const router = useRouter();
 
@@ -60,9 +61,17 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-4 sm:shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-4 sm:shrink-0">
+                <QuantitySelector
+                  quantity={item.quantity}
+                  productName={title}
+                  onIncrement={() => incrementQuantity(item.id)}
+                  onDecrement={() => decrementQuantity(item.id)}
+                  onQuantityChange={(quantity) => setItemQuantity(item.id, quantity)}
+                />
                 <span className="text-lg font-semibold">${itemTotal}</span>
                 <button
+                  type="button"
                   onClick={() => removeFromCart(item.id)}
                   className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 transition-colors duration-150 hover:bg-red-100 hover:text-red-700"
                 >

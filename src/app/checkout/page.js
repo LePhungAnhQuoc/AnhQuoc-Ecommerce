@@ -26,7 +26,6 @@ export default function CheckoutPage() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(null);
 
   if (!cart || cart.length === 0) {
     return (
@@ -87,43 +86,19 @@ export default function CheckoutPage() {
 
       const data = await response.json();
 
-      if (!response.ok || !data?.success) {
+      if (!response.ok || !data?.success || typeof data.order?.id !== 'string') {
         setError(data?.error || 'Unable to place your order right now.');
         return;
       }
 
-      setSuccess(data.order);
       clearCart();
-      router.replace('/');
+      router.replace(`/orders/${encodeURIComponent(data.order.id)}/confirmation`);
     } catch {
       setError('Unable to place your order right now.');
     } finally {
       setIsSubmitting(false);
     }
   };
-
-  if (success) {
-    return (
-      <main className="mx-auto max-w-3xl p-12">
-        <div className="rounded-2xl border border-green-200 bg-green-50 p-8 shadow-sm">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-green-700">Order placed</p>
-          <h1 className="text-3xl font-bold text-slate-900">Thank you, {user.name || user.email}!</h1>
-          <p className="mt-4 text-slate-700">Your order has been confirmed.</p>
-
-          <div className="mt-6 space-y-2 rounded-xl bg-white p-4 text-sm text-slate-700">
-            <p><span className="font-semibold">Order number:</span> {success.orderNumber}</p>
-            <p><span className="font-semibold">Subtotal:</span> ${success.subtotal.toFixed(2)}</p>
-            <p><span className="font-semibold">Shipping:</span> ${success.shippingFee.toFixed(2)}</p>
-            <p><span className="font-semibold">Total:</span> ${success.total.toFixed(2)}</p>
-          </div>
-
-          <Link href="/" className="mt-6 inline-block rounded-lg bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700">
-            Continue shopping
-          </Link>
-        </div>
-      </main>
-    );
-  }
 
   return (
     <main className="mx-auto max-w-6xl p-6">

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { useCart } from '../context/CartContext';
 
 const AuthContext = createContext(null);
 const STORAGE_KEY = 'anhquoc-store-session';
@@ -26,6 +27,7 @@ function getStoredUser() {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const { clearCart } = useCart();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -117,6 +119,7 @@ export function AuthProvider({ children }) {
       window.localStorage.removeItem(STORAGE_KEY);
     }
     setUser(null);
+    clearCart();
   };
 
   return (

@@ -13,14 +13,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="bg-gray-50 min-h-screen text-gray-800" suppressHydrationWarning>
-        <AuthProvider>
-          <CartProvider>
+        <CartProvider>
+          <AuthProvider>
             <ProductsProvider>
               <Navbar />
               {children}
             </ProductsProvider>
-          </CartProvider>
-        </AuthProvider>
+          </AuthProvider>
+        </CartProvider>
       </body>
     </html>
   );

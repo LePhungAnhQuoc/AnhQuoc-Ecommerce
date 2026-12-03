@@ -1,0 +1,47 @@
+[
+  {
+    "id": "dropTable.carts",
+    "label": "Drop table \"carts\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "carts"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"carts\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"carts\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"carts\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"carts\"",
+        "sql": "DROP TABLE \"public\".\"carts\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"carts\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"carts\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"carts\""
+        }
+      }
+    ]
+  }
+]

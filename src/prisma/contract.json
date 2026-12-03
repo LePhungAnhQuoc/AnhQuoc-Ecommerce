@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "carts": {
+      "model": "Cart",
+      "namespace": "public"
+    },
     "orders": {
       "model": "Order",
       "namespace": "public"
@@ -90,6 +94,67 @@
           }
         },
         "models": {
+          "Cart": {
+            "fields": {
+              "items": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "items": {
+                  "column": "items"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                },
+                "userId": {
+                  "column": "user_id"
+                }
+              },
+              "namespaceId": "public",
+              "table": "carts"
+            }
+          },
           "Order": {
             "fields": {
               "createdAt": {
@@ -522,7 +587,24 @@
                 }
               }
             },
-            "relations": {},
+            "relations": {
+              "cart": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Cart",
+                  "namespace": "public"
+                }
+              }
+            },
             "storage": {
               "fields": {
                 "avatarUrl": {
@@ -578,6 +660,68 @@
       "public": {
         "entries": {
           "table": {
+            "carts": {
+              "checks": [
+                {
+                  "expression": "jsonb_typeof(items) = 'array'",
+                  "name": "carts_items_array_036c2b58",
+                  "prefix": "carts_items_array"
+                }
+              ],
+              "columns": {
+                "items": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "user_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "user_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "carts"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "user_id"
+                ]
+              },
+              "uniques": []
+            },
             "orders": {
               "checks": [
                 {
@@ -1040,12 +1184,26 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "79c7d0760efc1305db5a07bbfe6e2054930141c538c8b9d4b0505506beb0e747"
+    "storageHash": "c8da2e47f32154bc49a4d46fb86c4c95a1999ec2ec4e9c9e5d2d8f673bb4f0e2"
   },
   "execution": {
-    "executionHash": "a916e5fb1b77a50c3c5dbbb45bd7caf9cfef457a7309f326da48613f35eef50f",
+    "executionHash": "c20ed2e1cf7586e0e4021fe05e29dc0f0a69e729aab52fecec9261f360869ad6",
     "mutations": {
       "defaults": [
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "carts",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "timestampNow",

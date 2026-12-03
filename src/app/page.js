@@ -6,11 +6,14 @@ import Link from 'next/link';
 import { useCart } from '../context/CartContext';
 import { useProducts } from '../context/ProductsContext';
 import Toast from '../components/Toast';
-import { getFilteredData } from './Utilities';
+import * as Utilities from './Utilities';
+import QuantitySelector from '../components/QuantitySelector';
+
 
 export default function Home() {
   const [searchQuery, setSearchQuery] = useState('');
   const [toastProduct, setToastProduct] = useState(null);
+  const [selectedQuantities, setSelectedQuantities] = useState({});
   const { addToCart } = useCart();
   const { products, isLoading, hasLoaded, error, loadProducts } = useProducts();
 
@@ -20,13 +23,13 @@ export default function Home() {
     });
   }, [loadProducts]);
 
-  const handleAddToCart = (product) => {
-    addToCart(product);
+  const handleAddToCart = (product, quantity) => {
+    addToCart(product, quantity);
     setToastProduct(product);
   };
 
   const filteredProducts = useMemo(() => {
-    return getFilteredData(products, searchQuery);
+    return Utilities.getFilteredData(products, searchQuery);
   }, [products, searchQuery]);
 
   if (isLoading || (!hasLoaded && !error)) return <p className="p-12 text-center text-lg">Loading Store...</p>;
@@ -55,33 +58,64 @@ export default function Home() {
       </div>
 
       {filteredProducts.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredProducts.map((product) => {
-          const title = product.title || product.name;
-          const image = product.thumbnail || product.image || (product.images && product.images[0]);
-          const description = product.description;
-          const price = product.price;
+            const title = product.title || product.name;
+            const image = product.thumbnail || product.image || (product.images && product.images[0]);
+            const description = product.description;
+            const price = product.price;
+            const quantity = selectedQuantities[product.id] ?? 1;
 
-          return (
-            <div key={product.id} className="flex flex-col justify-between rounded-xl border bg-white p-4 shadow-sm">
-              <Link href={`/products/${product.id}`} className="block">
-                <div>
-                  {image && (
-                    <Image
-                      src={image}
-                      alt={title}
-                      width={400}
-                      height={300}
-                      unoptimized
-                      className="mb-4 h-48 w-full rounded-md object-cover"
+            return (
+              <div key={product.id} className="flex flex-col justify-between rounded-xl border bg-white p-4 shadow-sm">
+                <Link href={`/products/${product.id}`} className="block">
+                  <div>
+                    {image && (
+                      <Image
+                        src={image}
+                        alt={title}
+                        width={400}
+                        height={300}
+                        unoptimized
+                        className="mb-4 h-48 w-full rounded-md object-cover"
+                      />
+                    )}
+                    <h2 className="mb-2 text-xl font-semibold">{title}</h2>
+                    <p className="mb-4 text-sm text-gray-600 line-clamp-2">{description}</p>
+                  </div>
+                </Link>
+
+                <div className="mt-4 flex flex-col gap-3 pt-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-lg font-bold text-gray-900">{Utilities.formatCurrency(price)}</p>
+                    <QuantitySelector
+                      quantity={quantity}
+                      productName={title}
+                      onIncrement={() => setSelectedQuantities((current) => ({
+                        ...current,
+                        [product.id]: (current[product.id] ?? 1) + 1,
+                      }))}
+                      onDecrement={() => setSelectedQuantities((current) => ({
+                        ...current,
+                        [product.id]: Math.max(1, (current[product.id] ?? 1) - 1),
+                      }))}
+                      onQuantityChange={(nextQuantity) => setSelectedQuantities((current) => ({
+                        ...current,
+                        [product.id]: nextQuantity,
+                      }))}
                     />
-                  )}
-                  <h2 className="mb-2 text-xl font-semibold">{title}</h2>
-                  <p className="mb-4 text-sm text-gray-600 line-clamp-2">{description}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleAddToCart(product, quantity)}
+                    aria-label={`Add ${title} to cart`}
+                    className="w-full whitespace-nowrap rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white transition hover:bg-orange-600"
+                  >
+                    Add to cart
+                  </button>
                 </div>
-              </Link>
-            </div>
-          );
+              </div>
+            );
           })}
         </div>
       ) : (
@@ -90,6 +124,7 @@ export default function Home() {
           <p className="mt-2 text-sm text-gray-600">Try a different name, brand, or category.</p>
         </div>
       )}
+      <Toast product={toastProduct} onClose={setToastProduct} />
     </main>
   );
 }

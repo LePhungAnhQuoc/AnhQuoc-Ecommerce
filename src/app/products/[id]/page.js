@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { use, useEffect, useState } from 'react';
 import { useCart } from '../../../context/CartContext';
 import Toast from '../../../components/Toast';
+import QuantitySelector from '../../../components/QuantitySelector';
 import { useAuth } from '../../../context/AuthContext';
 import { useRouter } from 'next/navigation';
 
@@ -14,6 +15,7 @@ export default function ProductDetailPage({ params }) {
   const [product, setProduct] = useState(null);
   const [toastProduct, setToastProduct] = useState(null);
   const [selectedImage, setSelectedImage] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
   const productDetailAPI = `/api/products/${id}`;
   const { user } = useAuth();
@@ -159,27 +161,36 @@ export default function ProductDetailPage({ params }) {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <button
-                type="button"
-                onClick={() => {
-                  addToCart(product);
-                  setToastProduct(product);
-                }}
-                className="flex-1 rounded-xl bg-orange-500 px-5 py-3 text-base font-semibold text-white transition hover:bg-orange-600"
-              >
-                Add to Cart
-              </button>
-              <button
-                type="button"
-                className="flex-1 rounded-xl border border-orange-500 bg-white px-5 py-3 text-base font-semibold text-orange-600 transition hover:bg-orange-50"
-                onClick={() => {
-                  addToCart(product);
-                  (user ? router.push('/checkout') : router.push('/login'))
-                }}
-              >
-                Buy Now
-              </button>
+            <div className="space-y-3">
+              <QuantitySelector
+                quantity={quantity}
+                productName={product.title}
+                onIncrement={() => setQuantity((currentQuantity) => currentQuantity + 1)}
+                onDecrement={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
+                onQuantityChange={setQuantity}
+              />
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    addToCart(product, quantity);
+                    setToastProduct(product);
+                  }}
+                  className="flex-1 rounded-xl bg-orange-500 px-5 py-3 text-base font-semibold text-white transition hover:bg-orange-600"
+                >
+                  Add to Cart
+                </button>
+                <button
+                  type="button"
+                  className="flex-1 rounded-xl border border-orange-500 bg-white px-5 py-3 text-base font-semibold text-orange-600 transition hover:bg-orange-50"
+                  onClick={() => {
+                    addToCart(product, quantity);
+                    (user ? router.push('/checkout') : router.push('/login'))
+                  }}
+                >
+                  Buy Now
+                </button>
+              </div>
             </div>
 
             <Toast product={toastProduct} onClose={setToastProduct} />

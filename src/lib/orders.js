@@ -145,6 +145,11 @@ export async function getOrdersForCustomer(email) {
   return records.map(formatOrder);
 }
 
+export async function getOrderForCustomer(id, email) {
+  const orders = await getOrdersForCustomer(email);
+  return orders.find((order) => order.id === id) || null;
+}
+
 export async function updateOrderStatus(id, status) {
   if (!UUID_PATTERN.test(id)) return null;
 
