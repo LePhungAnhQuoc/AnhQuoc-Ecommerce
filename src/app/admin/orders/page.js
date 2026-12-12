@@ -7,7 +7,7 @@ import InformationCard from '../../../components/InformationCard';
 import OrdersTable from '../../../components/OrdersTable';
 import AdminAccessRequired from '../../../components/AdminAccessRequired';
 import { OrderStatus } from '../../Enum';
-import { formatDate, formatCurrency, formatStatus, getOrdersByPeriod, calculateTotalRevenue } from '../../Utilities';
+import { formatDateTime, formatCurrency, formatStatus, getOrdersByPeriod, calculateTotalRevenue } from '../../Utilities';
 import { useAdminOrders } from '../../hooks/useAdminOrders';
 
 const ORDER_PERIODS = [
@@ -149,7 +149,7 @@ export default function AdminOrdersPage() {
       <section aria-label="Order summary" className="grid gap-4 sm:grid-cols-3">
         <InformationCard label="Orders" value={periodOrders.length} hint="In the selected period" />
         <InformationCard label="Needs attention" value={needsAttention} valueClassName="text-amber-600" hint="Newly placed orders in this period" />
-        <InformationCard label="Order value" value={formatCurrency(totalRevenue)} hint="Excludes cancelled orders in this period" />
+        <InformationCard label="Order value" value={formatCurrency(totalRevenue)} hint="Only delivered orders in this period" />
       </section>
 
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
@@ -227,7 +227,7 @@ export default function AdminOrdersPage() {
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Order details</p>
                 <h2 id="order-details-title" className="mt-1 text-xl font-bold text-slate-900">{selectedOrder.orderNumber}</h2>
-                <p className="mt-1 text-sm text-slate-500">{formatDate(selectedOrder.createdAt)}</p>
+                <p className="mt-1 text-sm text-slate-500">{formatDateTime(selectedOrder.createdAt)}</p>
               </div>
               <button
                 type="button"

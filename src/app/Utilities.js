@@ -7,7 +7,6 @@ export const CREATE_HMAC_ALGORITHM = 'sha256';
 export const USER_ROLES = ['USER', 'ADMIN', 'MODERATOR'];
 export const USER_STATUSES = ['PENDING_VERIFICATION', 'ACTIVE', 'SUSPENDED', 'DELETED'];
 
-
 export const getFilteredData = (data, searchQuery) => {
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -65,13 +64,22 @@ export function formatDelta(pct) {
   return `${sign}${pct.toFixed(1)}% vs prior period`;
 }
 
-export function formatDate(value) {
+export function formatDateTime(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Date unavailable';
 
   return new Intl.DateTimeFormat('en-US', {
     dateStyle: 'medium',
     timeStyle: 'short',
+  }).format(date);
+}
+
+export function formatDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
+
+  return new Intl.DateTimeFormat('en-US', {
+    dateStyle: 'medium',
   }).format(date);
 }
 

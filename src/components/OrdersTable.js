@@ -1,5 +1,5 @@
 import { OrderStatus } from '../app/Enum';
-import { formatCurrency, formatDate, formatStatus } from '../app/Utilities';
+import { formatCurrency, formatDateTime, formatStatus } from '../app/Utilities';
 
 const statusStyles = {
   [OrderStatus.PLACED]: 'bg-amber-50 text-amber-700 ring-amber-600/20',
@@ -43,7 +43,7 @@ export default function OrdersTable({ filteredOrders, onOpenOrder }) {
                 <p className="font-medium text-slate-800">{order.customer?.fullName || 'Customer'}</p>
                 <p className="mt-0.5 text-xs text-slate-500">{order.customer?.email || 'No email'}</p>
               </td>
-              <td className="whitespace-nowrap px-5 py-4 text-slate-600">{formatDate(order.createdAt)}</td>
+              <td className="whitespace-nowrap px-5 py-4 text-slate-600">{formatDateTime(order.createdAt)}</td>
               <td className="px-5 py-4 text-slate-600">
                 {order.items.reduce((sum, item) => sum + item.quantity, 0)}
               </td>
