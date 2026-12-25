@@ -224,7 +224,10 @@ export default function UsersTable({
       const currentStatus = draft?.status ?? user.status;
 
       const matchesRole = roleFilter === 'ALL' || currentRole === roleFilter;
-      const matchesStatus = statusFilter === 'ALL' || currentStatus === statusFilter;
+      const matchesStatus =
+        statusFilter === 'ALL'
+          ? currentStatus !== 'DELETED'
+          : currentStatus === statusFilter;
       const matchesQuery =
         !query ||
         user.email.toLowerCase().includes(query) ||
